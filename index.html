@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TUẤN ANH AI VIDEO STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#101827;color:white;font-family:Arial,sans-serif}
+main{max-width:750px;margin:auto}
+h1{text-align:center;color:#55dfc1}
+.box{background:#1c2b40;padding:17px;border-radius:15px;margin:15px 0}
+textarea,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #50647e;border-radius:9px;background:#101827;color:white;font-size:16px}
+textarea{height:110px}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#55dfc1;color:#10202b;font-weight:bold;font-size:16px;margin-top:8px}
+.scene{background:#263a52;padding:13px;border-radius:10px;margin:12px 0}
+.scene h3{color:#55dfc1}
+#result{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>TUẤN ANH<br>AI VIDEO STUDIO</h1>
+<p style="text-align:center">Trợ lý sáng tạo video bằng tiếng Việt</p>
+
+<div class="box">
+<h2>Ý tưởng video</h2>
+<textarea id="idea" placeholder="Nhập ý tưởng video..."></textarea>
+
+<label>Thời lượng</label>
+<select id="duration">
+<option value="30">30 giây</option>
+<option value="60" selected>1 phút</option>
+<option value="180">3 phút</option>
+<option value="300">5 phút</option>
+</select>
+
+<label>Phong cách</label>
+<select id="style">
+<option>Điện ảnh chân thực</option>
+<option>Hoạt hình 3D</option>
+<option>Phiêu lưu kỳ ảo</option>
+<option>Giáo dục thiếu nhi</option>
+<option>Phim hành động</option>
+</select>
+
+<label>Số cảnh</label>
+<select id="count">
+<option>6</option>
+<option selected>8</option>
+<option>10</option>
+<option>12</option>
+<option>15</option>
+</select>
+
+<button onclick="createVideo()">TẠO KỊCH BẢN</button>
+</div>
+
+<div class="box" id="result">
+<h2>Kịch bản video</h2>
+<div id="output"></div>
+<button onclick="copyScript()">SAO CHÉP KỊCH BẢN</button>
+</div>
+</main>
+
+<script>
+let scriptText="";
+
+function createVideo(){
+const idea=document.getElementById("idea").value.trim();
+if(!idea){alert("Hãy nhập ý tưởng video!");return;}
+
+const duration=Number(document.getElementById("duration").value);
+const count=Number(document.getElementById("count").value);
+const style=document.getElementById("style").value;
+const per=Math.ceil(duration/count);
+
+const steps=[
+"Mở đầu thu hút người xem",
+"Giới thiệu nhân vật và bối cảnh",
+"Bắt đầu hành trình",
+"Xuất hiện sự kiện bất ngờ",
+"Nhân vật gặp thử thách",
+"Đẩy câu chuyện lên cao trào",
+"Giải quyết vấn đề",
+"Kết thúc và truyền tải thông điệp"
+];
+
+let html="";
+scriptText="TUẤN ANH AI VIDEO STUDIO\n"+idea+"\n\n";
+
+for(let i=0;i<count;i++){
+let start=i*per;
+let end=Math.min((i+1)*per,duration);
+let title=steps[i%steps.length];
+
+let prompt=
+"CẢNH "+(i+1)+"\n"+
+"Ý tưởng: "+idea+"\n"+
+"Mục đích: "+title+"\n"+
+"Phong cách: "+style+"\n"+
+"Hình ảnh điện ảnh, ánh sáng đẹp, nhân vật nhất quán.\n"+
+"Chuyển động: Máy quay di chuyển mượt mà.\n"+
+"Lời thoại: Chúng ta hãy tiếp tục hành trình!\n"+
+"Âm thanh: Nhạc nền phù hợp cảm xúc.\n";
+
+scriptText+=start+"s - "+end+"s\n"+prompt+"\n";
+
+html+=`<div class="scene">
+<h3>CẢNH ${i+1} (${start}s - ${end}s)</h3>
+<p><b>Nội dung:</b> ${escapeHTML(idea)}</p>
+<p><b>Mục tiêu:</b> ${title}</p>
+<p><b>Prompt:</b> ${escapeHTML(idea)}, ${title}, phong cách ${escapeHTML(style)}, hình ảnh điện ảnh, nhân vật nhất quán.</p>
+<p><b>Lời thoại:</b> Chúng ta hãy tiếp tục hành trình!</p>
+<p><b>Âm thanh:</b> Nhạc nền phù hợp cảm xúc cảnh phim.</p>
+</div>`;
+}
+
+document.getElementById("output").innerHTML=html;
+document.getElementById("result").style.display="block";
+document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function copyScript(){
+if(!scriptText)return;
+navigator.clipboard.writeText(scriptText)
+.then(()=>alert("Đã sao chép kịch bản!"))
+.catch(()=>alert("Không sao chép được. Hãy thử lại."));
+}
+</script>
+</body>
+</html>
