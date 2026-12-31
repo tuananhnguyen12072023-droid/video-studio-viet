@@ -7,33 +7,38 @@
 <title>TUẤN ANH AI VIDEO STUDIO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101827;color:white;font-family:Arial,sans-serif}
-main{max-width:750px;margin:auto}
-h1{text-align:center;color:#55dfc1}
-.box{background:#1c2b40;padding:17px;border-radius:15px;margin:15px 0}
-textarea,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #50647e;border-radius:9px;background:#101827;color:white;font-size:16px}
-textarea{height:110px}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#55dfc1;color:#10202b;font-weight:bold;font-size:16px;margin-top:8px}
-.scene{background:#263a52;padding:13px;border-radius:10px;margin:12px 0}
-.scene h3{color:#55dfc1}
-#result{display:none}
+body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif;padding:18px}
+.container{max-width:700px;margin:auto}
+h1{text-align:center;color:#65c9ff;font-size:25px}
+.sub{text-align:center;color:#aab5ca;margin-bottom:25px}
+.card{background:#1c2638;padding:18px;border-radius:14px;margin-bottom:16px}
+label{display:block;margin:14px 0 8px;font-weight:bold}
+textarea,input,select{width:100%;padding:13px;border:1px solid #43516a;border-radius:9px;background:#111a2a;color:white;font-size:16px}
+textarea{height:125px;resize:vertical}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:#168be8;color:white;font-weight:bold;font-size:16px;margin-top:15px}
+button:disabled{opacity:.5}
+#status{color:#65c9ff;text-align:center;margin:15px}
+#result{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
+.scene{border-bottom:1px solid #43516a;padding:12px 0}
+.small{font-size:12px;color:#9baac2;text-align:center}
 </style>
 </head>
 <body>
-<main>
-<h1>TUẤN ANH<br>AI VIDEO STUDIO</h1>
-<p style="text-align:center">Trợ lý sáng tạo video bằng tiếng Việt</p>
+<div class="container">
+<h1>🎬 TUẤN ANH AI VIDEO STUDIO</h1>
+<p class="sub">Trợ lý sáng tạo video bằng trí tuệ nhân tạo</p>
 
-<div class="box">
-<h2>Ý tưởng video</h2>
-<textarea id="idea" placeholder="Nhập ý tưởng video..."></textarea>
+<div class="card">
+<label>Ý tưởng video của bạn</label>
+<textarea id="idea" placeholder="Ví dụ: Một cậu bé khám phá công viên khủng long..."></textarea>
 
-<label>Thời lượng</label>
+<label>Thời lượng video</label>
 <select id="duration">
-<option value="30">30 giây</option>
-<option value="60" selected>1 phút</option>
-<option value="180">3 phút</option>
-<option value="300">5 phút</option>
+<option>30 giây</option>
+<option>1 phút</option>
+<option>3 phút</option>
+<option>5 phút</option>
+<option>10 phút</option>
 </select>
 
 <label>Phong cách</label>
@@ -41,98 +46,107 @@ button{width:100%;padding:14px;border:0;border-radius:10px;background:#55dfc1;co
 <option>Điện ảnh chân thực</option>
 <option>Hoạt hình 3D</option>
 <option>Phiêu lưu kỳ ảo</option>
-<option>Giáo dục thiếu nhi</option>
 <option>Phim hành động</option>
+<option>Video TikTok</option>
 </select>
 
 <label>Số cảnh</label>
-<select id="count">
-<option>6</option>
-<option selected>8</option>
-<option>10</option>
-<option>12</option>
-<option>15</option>
+<select id="scenes">
+<option>6 cảnh</option>
+<option selected>12 cảnh</option>
+<option>20 cảnh</option>
+<option>30 cảnh</option>
 </select>
 
-<button onclick="createVideo()">TẠO KỊCH BẢN</button>
+<button id="create" onclick="createScript()">✨ TẠO KỊCH BẢN BẰNG AI</button>
+<p id="status"></p>
 </div>
 
-<div class="box" id="result">
-<h2>Kịch bản video</h2>
-<div id="output"></div>
-<button onclick="copyScript()">SAO CHÉP KỊCH BẢN</button>
+<div class="card">
+<h3>📖 KỊCH BẢN CỦA BẠN</h3>
+<div id="result">Kịch bản AI sẽ xuất hiện tại đây.</div>
+<button onclick="copyScript()">📋 SAO CHÉP KỊCH BẢN</button>
 </div>
-</main>
+
+<p class="small">TUẤN ANH AI VIDEO STUDIO · Phiên bản thử nghiệm</p>
+</div>
 
 <script>
-let scriptText="";
+const SERVER = "https://shrill-dew-c867.tuananhnguyen12072023.workers.dev/";
 
-function createVideo(){
-const idea=document.getElementById("idea").value.trim();
-if(!idea){alert("Hãy nhập ý tưởng video!");return;}
+async function createScript(){
+  const idea = document.getElementById("idea").value.trim();
+  const status = document.getElementById("status");
+  const result = document.getElementById("result");
+  const button = document.getElementById("create");
 
-const duration=Number(document.getElementById("duration").value);
-const count=Number(document.getElementById("count").value);
-const style=document.getElementById("style").value;
-const per=Math.ceil(duration/count);
+  if(!idea){
+    status.textContent = "Bạn hãy nhập ý tưởng video trước nhé!";
+    return;
+  }
 
-const steps=[
-"Mở đầu thu hút người xem",
-"Giới thiệu nhân vật và bối cảnh",
-"Bắt đầu hành trình",
-"Xuất hiện sự kiện bất ngờ",
-"Nhân vật gặp thử thách",
-"Đẩy câu chuyện lên cao trào",
-"Giải quyết vấn đề",
-"Kết thúc và truyền tải thông điệp"
-];
+  const prompt = `
+Hãy tạo một kịch bản video chuyên nghiệp bằng tiếng Việt.
+Ý tưởng: ${idea}
+Thời lượng: ${document.getElementById("duration").value}
+Phong cách: ${document.getElementById("style").value}
+Số cảnh: ${document.getElementById("scenes").value}
 
-let html="";
-scriptText="TUẤN ANH AI VIDEO STUDIO\n"+idea+"\n\n";
+Mỗi cảnh cần có:
+- Hình ảnh chi tiết
+- Chuyển động camera và nhân vật
+- Lời thoại
+- Âm thanh và nhạc nền
+- Prompt tiếng Anh để tạo hình ảnh/video
 
-for(let i=0;i<count;i++){
-let start=i*per;
-let end=Math.min((i+1)*per,duration);
-let title=steps[i%steps.length];
+Giữ nhân vật nhất quán giữa các cảnh.
+Trình bày rõ ràng theo từng cảnh.
+`;
 
-let prompt=
-"CẢNH "+(i+1)+"\n"+
-"Ý tưởng: "+idea+"\n"+
-"Mục đích: "+title+"\n"+
-"Phong cách: "+style+"\n"+
-"Hình ảnh điện ảnh, ánh sáng đẹp, nhân vật nhất quán.\n"+
-"Chuyển động: Máy quay di chuyển mượt mà.\n"+
-"Lời thoại: Chúng ta hãy tiếp tục hành trình!\n"+
-"Âm thanh: Nhạc nền phù hợp cảm xúc.\n";
+  button.disabled = true;
+  status.textContent = "AI đang sáng tạo kịch bản...";
+  result.textContent = "Vui lòng chờ AI xử lý.";
 
-scriptText+=start+"s - "+end+"s\n"+prompt+"\n";
+  try{
+    const response = await fetch(SERVER,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt})
+    });
 
-html+=`<div class="scene">
-<h3>CẢNH ${i+1} (${start}s - ${end}s)</h3>
-<p><b>Nội dung:</b> ${escapeHTML(idea)}</p>
-<p><b>Mục tiêu:</b> ${title}</p>
-<p><b>Prompt:</b> ${escapeHTML(idea)}, ${title}, phong cách ${escapeHTML(style)}, hình ảnh điện ảnh, nhân vật nhất quán.</p>
-<p><b>Lời thoại:</b> Chúng ta hãy tiếp tục hành trình!</p>
-<p><b>Âm thanh:</b> Nhạc nền phù hợp cảm xúc cảnh phim.</p>
-</div>`;
-}
+    const data = await response.json();
 
-document.getElementById("output").innerHTML=html;
-document.getElementById("result").style.display="block";
-document.getElementById("result").scrollIntoView({behavior:"smooth"});
-}
+    if(!response.ok){
+      throw new Error(data.error || "Máy chủ AI gặp lỗi.");
+    }
 
-function escapeHTML(s){
-return s.replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+    const answer = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("\n");
+
+    if(!answer){
+      throw new Error("AI chưa trả về nội dung. Hãy thử lại.");
+    }
+
+    result.textContent = answer;
+    status.textContent = "Đã tạo kịch bản thành công!";
+  }catch(error){
+    status.textContent = "Có lỗi xảy ra.";
+    result.textContent = error.message;
+  }finally{
+    button.disabled = false;
+  }
 }
 
 function copyScript(){
-if(!scriptText)return;
-navigator.clipboard.writeText(scriptText)
-.then(()=>alert("Đã sao chép kịch bản!"))
-.catch(()=>alert("Không sao chép được. Hãy thử lại."));
+  const text = document.getElementById("result").innerText;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text)
+      .then(()=>alert("Đã sao chép kịch bản!"))
+      .catch(()=>alert("Không sao chép được."));
+  }else{
+    alert("Trình duyệt không hỗ trợ sao chép.");
+  }
 }
 </script>
 </body>
